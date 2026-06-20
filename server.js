@@ -14,47 +14,51 @@ let logs = [];
 let currentBotFile = null;
 
 app.post('/run', upload.single('botFile'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ error: 'No file uploaded' });
-  }
-  const filePath = req.file.path;
-  currentBotFile = filePath;
-  logs = [];
-  const envVars = { ...process.env };
-  for (const key in req.body) {
-    if (key !== 'botFile') {
-      envVars[key] = req.body[key];
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'لم يتم رفع ملف' });
     }
+    const filePath = req.file.path;
+    currentBotFile = filePath;
+    logs = [];
+    const envVars = { ...process.env };
+    for (const key in req.body) {
+      if (key !== 'botFile') {
+        envVars[key] = req.body[key];
+      }
+    }
+    const ext = path.extname(req.file.originalname);
+    let command, args;
+    if (ext === '.py') {
+      command = 'python3';
+      args = [filePath];
+    } else if (ext === '.js') {
+      command = 'node';
+      args = [filePath];
+    } else {
+      return res.status(400).json({ error: 'امتداد غير مدعوم، استخدم .py أو .js' });
+    }
+    if (botProcess) {
+      botProcess.kill();
+    }
+    botProcess = spawn(command, args, {
+      env: envVars,
+      cwd: path.dirname(filePath)
+    });
+    botProcess.stdout.on('data', (data) => {
+      logs.push(data.toString());
+    });
+    botProcess.stderr.on('data', (data) => {
+      logs.push(data.toString());
+    });
+    botProcess.on('close', (code) => {
+      logs.push(`انتهى البوت برمز ${code}`);
+      botProcess = null;
+    });
+    res.json({ message: 'تم تشغيل البوت', pid: botProcess.pid });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  const ext = path.extname(req.file.originalname);
-  let command, args;
-  if (ext === '.py') {
-    command = 'python3';
-    args = [filePath];
-  } else if (ext === '.js') {
-    command = 'node';
-    args = [filePath];
-  } else {
-    return res.status(400).json({ error: 'Unsupported file type' });
-  }
-  if (botProcess) {
-    botProcess.kill();
-  }
-  botProcess = spawn(command, args, {
-    env: envVars,
-    cwd: path.dirname(filePath)
-  });
-  botProcess.stdout.on('data', (data) => {
-    logs.push(data.toString());
-  });
-  botProcess.stderr.on('data', (data) => {
-    logs.push(data.toString());
-  });
-  botProcess.on('close', (code) => {
-    logs.push(`Process exited with code ${code}`);
-    botProcess = null;
-  });
-  res.json({ message: 'Bot started', pid: botProcess.pid });
 });
 
 app.get('/logs', (req, res) => {
@@ -71,7 +75,7 @@ app.post('/clear', (req, res) => {
     fs.unlinkSync(currentBotFile);
     currentBotFile = null;
   }
-  res.json({ message: 'Cleared' });
+  res.json({ message: 'تم المسح والإيقاف' });
 });
 
 app.get('/', (req, res) => {
@@ -80,5 +84,5 @@ app.get('/', (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(` port:${PORT}`);
 });
