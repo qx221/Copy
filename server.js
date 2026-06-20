@@ -5,7 +5,7 @@ const fs = require('fs');
 const app = express();
 
 app.use(express.json());
-app.use(express.static('views'));
+app.use(express.static('public'));
 
 const bots = new Map();
 let idCounter = 0;
@@ -16,8 +16,7 @@ app.post('/add-bot', (req, res) => {
     return res.status(400).json({ error: 'Name and code required' });
   }
   const id = ++idCounter;
-  const ext = code.includes('require') ? '.js' : '.py';
-  const filePath = path.join(__dirname, 'temp', `${id}${ext}`);
+  const filePath = path.join(__dirname, 'temp', `${id}.js`);
   if (!fs.existsSync(path.dirname(filePath))) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
   }
@@ -50,16 +49,7 @@ app.post('/run/:id', (req, res) => {
     bot.process.kill();
   }
   bot.logs = [];
-  const ext = path.extname(bot.filePath);
-  let command, args;
-  if (ext === '.py') {
-    command = 'python3';
-    args = [bot.filePath];
-  } else {
-    command = 'node';
-    args = [bot.filePath];
-  }
-  const proc = spawn(command, args, {
+  const proc = spawn('node', [bot.filePath], {
     env: { ...process.env, ...bot.env },
     cwd: path.dirname(bot.filePath)
   });
@@ -104,11 +94,7 @@ app.get('/list', (req, res) => {
   res.json(list);
 });
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'views', 'index.html'));
-});
-
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
 });
