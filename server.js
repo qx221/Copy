@@ -1,81 +1,112 @@
 const express = require('express');
-const multer = require('multer');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const app = express();
-const upload = multer({ dest: 'uploads/' });
 
 app.use(express.json());
 app.use(express.static('views'));
 
-let botProcess = null;
-let logs = [];
-let currentBotFile = null;
+const bots = new Map();
+let botIdCounter = 0;
 
-app.post('/run', upload.single('botFile'), (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'لم يتم رفع ملف' });
-    }
-    const filePath = req.file.path;
-    currentBotFile = filePath;
-    logs = [];
-    const envVars = { ...process.env };
-    for (const key in req.body) {
-      if (key !== 'botFile') {
-        envVars[key] = req.body[key];
+app.post('/add-bot', (req, res) => {
+  const { name, code, env } = req.body;
+  if (!name || !code) {
+    return res.status(400).json({ error: 'Name and code are required' });
+  }
+  const id = ++botIdCounter;
+  const filePath = path.join(__dirname, 'temp', `${id}.${code.includes('import') ? 'py' : 'js'}`);
+  if (!fs.existsSync(path.dirname(filePath))) {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  }
+  fs.writeFileSync(filePath, code);
+  const envVars = {};
+  if (env) {
+    env.split('\n').forEach(line => {
+      const [key, ...val] = line.split('=');
+      if (key && val.length) {
+        envVars[key.trim()] = val.join('=').trim();
       }
-    }
-    const ext = path.extname(req.file.originalname);
-    let command, args;
-    if (ext === '.py') {
-      command = 'python3';
-      args = [filePath];
-    } else if (ext === '.js') {
-      command = 'node';
-      args = [filePath];
-    } else {
-      return res.status(400).json({ error: 'امتداد غير مدعوم، استخدم .py أو .js' });
-    }
-    if (botProcess) {
-      botProcess.kill();
-    }
-    botProcess = spawn(command, args, {
-      env: envVars,
-      cwd: path.dirname(filePath)
     });
-    botProcess.stdout.on('data', (data) => {
-      logs.push(data.toString());
-    });
-    botProcess.stderr.on('data', (data) => {
-      logs.push(data.toString());
-    });
-    botProcess.on('close', (code) => {
-      logs.push(`انتهى البوت برمز ${code}`);
-      botProcess = null;
-    });
-    res.json({ message: 'تم تشغيل البوت', pid: botProcess.pid });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
   }
+  bots.set(id, {
+    id,
+    name,
+    filePath,
+    env: envVars,
+    process: null,
+    logs: [],
+    status: 'stopped'
+  });
+  res.json({ id, message: 'Bot added successfully' });
 });
 
-app.get('/logs', (req, res) => {
-  res.json(logs);
+app.post('/run/:id', (req, res) => {
+  const bot = bots.get(parseInt(req.params.id));
+  if (!bot) return res.status(404).json({ error: 'Bot not found' });
+  if (bot.process) {
+    bot.process.kill();
+  }
+  bot.logs = [];
+  const ext = path.extname(bot.filePath);
+  let command, args;
+  if (ext === '.py') {
+    command = 'python3';
+    args = [bot.filePath];
+  } else if (ext === '.js') {
+    command = 'node';
+    args = [bot.filePath];
+  } else {
+    return res.status(400).json({ error: 'Unsupported file type' });
+  }
+  const proc = spawn(command, args, {
+    env: { ...process.env, ...bot.env },
+    cwd: path.dirname(bot.filePath)
+  });
+  bot.process = proc;
+  bot.status = 'running';
+  proc.stdout.on('data', (data) => {
+    bot.logs.push(data.toString());
+  });
+  proc.stderr.on('data', (data) => {
+    bot.logs.push(data.toString());
+  });
+  proc.on('close', (code) => {
+    bot.logs.push(`Process exited with code ${code}`);
+    bot.process = null;
+    bot.status = 'stopped';
+  });
+  res.json({ message: 'Bot started' });
 });
 
-app.post('/clear', (req, res) => {
-  logs = [];
-  if (botProcess) {
-    botProcess.kill();
-    botProcess = null;
+app.post('/stop/:id', (req, res) => {
+  const bot = bots.get(parseInt(req.params.id));
+  if (!bot) return res.status(404).json({ error: 'Bot not found' });
+  if (bot.process) {
+    bot.process.kill();
+    bot.process = null;
+    bot.status = 'stopped';
   }
-  if (currentBotFile && fs.existsSync(currentBotFile)) {
-    fs.unlinkSync(currentBotFile);
-    currentBotFile = null;
+  res.json({ message: 'Bot stopped' });
+});
+
+app.get('/logs/:id', (req, res) => {
+  const bot = bots.get(parseInt(req.params.id));
+  if (!bot) return res.status(404).json({ error: 'Bot not found' });
+  res.json(bot.logs);
+});
+
+app.get('/list', (req, res) => {
+  const list = [];
+  for (const [id, bot] of bots) {
+    list.push({
+      id: bot.id,
+      name: bot.name,
+      status: bot.status
+    });
   }
-  res.json({ message: 'تم المسح والإيقاف' });
+  res.json(list);
 });
 
 app.get('/', (req, res) => {
@@ -84,5 +115,5 @@ app.get('/', (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(` port:${PORT}`);
+  console.log(`Server running on http://localhost:${PORT}`);
 });
