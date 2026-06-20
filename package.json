@@ -1,0 +1,12 @@
+{
+  "name": "server-cloner",
+  "version": "1.0.0",
+  "description": "A Discord bot to clone server structure",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.0.0"
+  }
+}
