@@ -8,15 +8,16 @@ app.use(express.json());
 app.use(express.static('views'));
 
 const bots = new Map();
-let botIdCounter = 0;
+let idCounter = 0;
 
 app.post('/add-bot', (req, res) => {
   const { name, code, env } = req.body;
   if (!name || !code) {
-    return res.status(400).json({ error: 'Name and code are required' });
+    return res.status(400).json({ error: 'Name and code required' });
   }
-  const id = ++botIdCounter;
-  const filePath = path.join(__dirname, 'temp', `${id}.${code.includes('import') ? 'py' : 'js'}`);
+  const id = ++idCounter;
+  const ext = code.includes('require') ? '.js' : '.py';
+  const filePath = path.join(__dirname, 'temp', `${id}${ext}`);
   if (!fs.existsSync(path.dirname(filePath))) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
   }
@@ -39,7 +40,7 @@ app.post('/add-bot', (req, res) => {
     logs: [],
     status: 'stopped'
   });
-  res.json({ id, message: 'Bot added successfully' });
+  res.json({ id, message: 'Bot added' });
 });
 
 app.post('/run/:id', (req, res) => {
@@ -54,11 +55,9 @@ app.post('/run/:id', (req, res) => {
   if (ext === '.py') {
     command = 'python3';
     args = [bot.filePath];
-  } else if (ext === '.js') {
+  } else {
     command = 'node';
     args = [bot.filePath];
-  } else {
-    return res.status(400).json({ error: 'Unsupported file type' });
   }
   const proc = spawn(command, args, {
     env: { ...process.env, ...bot.env },
@@ -100,11 +99,7 @@ app.get('/logs/:id', (req, res) => {
 app.get('/list', (req, res) => {
   const list = [];
   for (const [id, bot] of bots) {
-    list.push({
-      id: bot.id,
-      name: bot.name,
-      status: bot.status
-    });
+    list.push({ id: bot.id, name: bot.name, status: bot.status });
   }
   res.json(list);
 });
