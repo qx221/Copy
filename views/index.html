@@ -7,37 +7,37 @@
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     body {
-      background: #f2f2f2;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      padding: 30px 20px;
+      background: #f7f7f7;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      padding: 40px 20px;
       display: flex;
       justify-content: center;
     }
     .container {
-      max-width: 1000px;
+      max-width: 960px;
       width: 100%;
       background: #fff;
       border-radius: 16px;
-      padding: 30px 25px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      padding: 30px 28px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
     }
     h1 {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 600;
+      letter-spacing: -0.3px;
       margin-bottom: 4px;
-      letter-spacing: -0.5px;
     }
     .sub {
-      color: #777;
+      color: #6b6b6b;
       margin-bottom: 28px;
       font-weight: 400;
     }
     .add-section {
-      background: #f8f8f8;
+      background: #fafafa;
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 30px;
-      border: 1px solid #e5e5e5;
+      border: 1px solid #e8e8e8;
     }
     .add-section input, .add-section textarea {
       width: 100%;
@@ -50,7 +50,7 @@
       background: #fff;
     }
     .add-section textarea {
-      height: 160px;
+      height: 180px;
       resize: vertical;
       font-family: 'Courier New', monospace;
       font-size: 13px;
@@ -65,10 +65,10 @@
       margin-bottom: 0;
     }
     .btn {
-      padding: 10px 22px;
+      padding: 10px 24px;
       border-radius: 8px;
       border: none;
-      background: #1a1a1a;
+      background: #1e1e1e;
       color: #fff;
       font-weight: 600;
       font-size: 15px;
@@ -76,45 +76,46 @@
       transition: 0.2s;
       font-family: inherit;
     }
-    .btn:hover { background: #333; }
+    .btn:hover { background: #3a3a3a; }
     .btn-outline {
       background: transparent;
-      color: #1a1a1a;
+      color: #1e1e1e;
       border: 1px solid #ccc;
     }
     .btn-outline:hover { background: #f0f0f0; }
-    .btn-success { background: #2b8c4a; }
-    .btn-success:hover { background: #1f6e3a; }
-    .btn-danger { background: #c0392b; }
-    .btn-danger:hover { background: #a93226; }
-    .btn-sm { padding: 5px 14px; font-size: 13px; }
+    .btn-success { background: #1e7e34; }
+    .btn-success:hover { background: #166b2c; }
+    .btn-danger { background: #b33c2b; }
+    .btn-danger:hover { background: #9a3224; }
+    .btn-sm { padding: 4px 14px; font-size: 13px; }
     .bot-card {
-      border: 1px solid #e5e5e5;
+      border: 1px solid #e8e8e8;
       border-radius: 12px;
       padding: 16px 18px;
       margin-bottom: 14px;
       background: #fff;
       transition: 0.15s;
     }
-    .bot-card:hover { border-color: #bbb; }
+    .bot-card:hover { border-color: #b0b0b0; }
     .bot-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
     .bot-name {
       font-weight: 600;
       font-size: 17px;
     }
     .status {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       padding: 3px 12px;
       border-radius: 30px;
       background: #eee;
       color: #555;
+      text-transform: uppercase;
     }
     .status.running { background: #d4edda; color: #155724; }
     .status.stopped { background: #f8d7da; color: #721c24; }
@@ -126,45 +127,49 @@
     }
     .log-box {
       background: #0f172a;
-      color: #a5d6a5;
+      color: #b3d9b3;
       padding: 12px;
       border-radius: 8px;
       font-family: 'Courier New', monospace;
       font-size: 12px;
-      max-height: 150px;
+      max-height: 160px;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-all;
       margin-top: 12px;
-      border: 1px solid #e5e5e5;
+      border: 1px solid #e8e8e8;
     }
-    .log-box.empty { color: #6b7a8a; }
+    .log-box.empty { color: #6a7a8a; }
     .no-bots {
       text-align: center;
       color: #aaa;
       padding: 40px 0;
     }
     .flex { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; vertical-align: middle; }
+    .btn svg.icon { stroke: #fff; }
+    .btn-outline svg.icon { stroke: #1e1e1e; }
   </style>
 </head>
 <body>
 <div class="container">
   <h1>Discord Bot Host</h1>
-  <div class="sub">Run your Discord bots from source code</div>
+  <div class="sub">Add your bot code and run it instantly</div>
 
   <div class="add-section">
     <div class="add-row">
-      <input type="text" id="botName" placeholder="Bot name (e.g. my-discord-bot)">
+      <input type="text" id="botName" placeholder="Bot name (e.g. my-bot)">
       <button class="btn" id="addBtn">+ Add Bot</button>
     </div>
-    <textarea id="botCode" placeholder="Paste your bot code here..."></textarea>
-    <input type="text" id="botEnv" placeholder="Environment variables (one per line, e.g. DISCORD_TOKEN=your_token_here)">
+    <textarea id="botCode" placeholder="Paste your Discord bot code here (Node.js)"></textarea>
+    <input type="text" id="botEnv" placeholder="Environment variables (one per line, e.g. DISCORD_TOKEN=your_token)">
   </div>
 
   <div id="botsList"></div>
 </div>
 
 <script>
+  const API_BASE = 'https://your-vps-ip-or-domain.com'; // غيّر هذا إلى عنوان خادمك
   const addBtn = document.getElementById('addBtn');
   const botName = document.getElementById('botName');
   const botCode = document.getElementById('botCode');
@@ -174,7 +179,7 @@
   const intervals = {};
 
   async function fetchBots() {
-    const res = await fetch('/list');
+    const res = await fetch(`${API_BASE}/list`);
     const bots = await res.json();
     renderBots(bots);
   }
@@ -194,11 +199,17 @@
             <span class="status ${statusClass}">${b.status}</span>
           </div>
           <div class="bot-actions">
-            <button class="btn btn-success btn-sm run-btn" data-id="${b.id}">Run</button>
-            <button class="btn btn-danger btn-sm stop-btn" data-id="${b.id}">Stop</button>
-            <button class="btn btn-outline btn-sm logs-toggle" data-id="${b.id}">Toggle Logs</button>
+            <button class="btn btn-success btn-sm run-btn" data-id="${b.id}">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg> Run
+            </button>
+            <button class="btn btn-danger btn-sm stop-btn" data-id="${b.id}">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg> Stop
+            </button>
+            <button class="btn btn-outline btn-sm logs-toggle" data-id="${b.id}">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg> Logs
+            </button>
           </div>
-          <div class="log-box empty" id="log-${b.id}">[Logs will show here]</div>
+          <div class="log-box empty" id="log-${b.id}">[Logs will appear here]</div>
         </div>
       `;
     });
@@ -206,8 +217,8 @@
 
     document.querySelectorAll('.run-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        const id = e.target.dataset.id;
-        await fetch(`/run/${id}`, { method: 'POST' });
+        const id = e.currentTarget.dataset.id;
+        await fetch(`${API_BASE}/run/${id}`, { method: 'POST' });
         fetchBots();
         startLogging(id);
       });
@@ -215,8 +226,8 @@
 
     document.querySelectorAll('.stop-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        const id = e.target.dataset.id;
-        await fetch(`/stop/${id}`, { method: 'POST' });
+        const id = e.currentTarget.dataset.id;
+        await fetch(`${API_BASE}/stop/${id}`, { method: 'POST' });
         fetchBots();
         clearInterval(intervals[id]);
         const logBox = document.getElementById(`log-${id}`);
@@ -226,7 +237,7 @@
 
     document.querySelectorAll('.logs-toggle').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const id = e.target.dataset.id;
+        const id = e.currentTarget.dataset.id;
         const logBox = document.getElementById(`log-${id}`);
         if (logBox) {
           if (logBox.style.display === 'none') {
@@ -251,7 +262,7 @@
     logBox.classList.remove('empty');
     const fetchLogs = async () => {
       try {
-        const res = await fetch(`/logs/${id}`);
+        const res = await fetch(`${API_BASE}/logs/${id}`);
         const logs = await res.json();
         if (Array.isArray(logs) && logs.length > 0) {
           logBox.textContent = logs.join('\n');
@@ -273,7 +284,7 @@
       alert('Please enter bot name and code.');
       return;
     }
-    const res = await fetch('/add-bot', {
+    const res = await fetch(`${API_BASE}/add-bot`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, code, env })
